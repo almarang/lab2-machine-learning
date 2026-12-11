@@ -26,3 +26,36 @@ return centroids, data_points, total
  - data_points.sample(n=num_clusters) or rd.sample(range(len data_points)), num_clusters) for the start, 
  - .itertuples() to loop over points
  - data_points.groupby('cluster')[['x', 'y']].mean() for the update step.
+
+ # ID3
+ ## ID3-pseudocode
+ split(self):
+
+    # 1. Stoppvillkor: ska noden bli ett löv?
+    om entropin i self.target_column är 0          (alla rader har samma svar)
+    eller self.height == self.max_height           (trädet får inte bli högre)
+    eller det finns inga kolumner kvar i self.input_columns:
+        self.class_name = majoritetsklassen i self.target_column
+        avsluta (return)
+
+    # 2. Välj bästa kolumn
+    H = entropin i self.target_column
+    för varje kolumn A i self.input_names:
+        rest = 0
+        för varje värde v som finns i kolumn A:
+            rader_v = raderna där A == v
+            rest += (antal rader_v / antal rader) * entropin i target för rader_v
+        vinst(A) = H - rest
+    self.split_variable = kolumnen med störst vinst
+
+    # 3. Skapa barnen och fortsätt rekursivt
+    för varje värde v i self.split_variable:
+        rader_v = raderna där split_variable == v
+        barn = Node(height = self.height + 1,
+                    max_height = self.max_height,
+                    input_columns = indata för rader_v, UTAN split_variable-kolumnen,
+                    target_column = target för rader_v,
+                    parent = self,
+                    parent_split_value = v)
+        self.children[v] = barn
+        barn.split()
