@@ -19,13 +19,15 @@ K-means repeats two steps, assign and update, until nothing changes. Witten, Fra
     for each point: find the index of the nearest centroid, store it in 'cluster'
     for each cluster c: new centroid = mean of x and mean of y of points with cluster == c
     total = sum of distance(point, its centroid) over all points
-    if |previous_total - total| < termination_tol: stop
+    if total < termination_tol OR |previous_total - total| < termination_tol: stop
     previous_total = total
 return centroids, data_points, total
+
 ## Useful building blocks:
  - data_points.sample(n=num_clusters) or rd.sample(range(len data_points)), num_clusters) for the start, 
  - .itertuples() to loop over points
  - data_points.groupby('cluster')[['x', 'y']].mean() for the update step.
+
 
  # ID3
  ## ID3-pseudocode
@@ -33,7 +35,7 @@ return centroids, data_points, total
 
     # 1. Stoppvillkor: ska noden bli ett löv?
     om entropin i self.target_column är 0          (alla rader har samma svar)
-    eller self.height == self.max_height           (trädet får inte bli högre)
+    eller self.height >= self.max_height           (trädet får inte bli högre)
     eller det finns inga kolumner kvar i self.input_columns:
         self.class_name = majoritetsklassen i self.target_column
         avsluta (return)
@@ -59,3 +61,186 @@ return centroids, data_points, total
                     parent_split_value = v)
         self.children[v] = barn
         barn.split()
+
+
+# id3 run 1. Output: 
+# 100% training accuracy 
+# 14/14 correct classifications
+# 0/14 wrong classifications
+# max_height = 3
+
+     Outlook  Temp Humidity  Windy Play Golf
+0      Rainy   Hot     High  False        No
+1      Rainy   Hot     High   True        No
+2   Overcast   Hot     High  False       Yes
+3      Sunny  Mild     High  False       Yes
+4      Sunny  Cool   Normal  False       Yes
+5      Sunny  Cool   Normal   True        No
+6   Overcast  Cool   Normal   True       Yes
+7      Rainy  Mild     High  False        No
+8      Rainy  Cool   Normal  False       Yes
+9      Sunny  Mild   Normal  False       Yes
+10     Rainy  Mild   Normal   True       Yes
+11  Overcast  Mild     High   True       Yes
+12  Overcast   Hot   Normal  False       Yes
+13     Sunny  Mild     High   True        No
+
+
+Node<1>
+  Non leaf node - Parent: None
+  Split variable: Outlook
+    Child_node: 2, split_value: Rainy
+    Child_node: 5, split_value: Overcast
+    Child_node: 6, split_value: Sunny
+Node<2>
+  Non leaf node - Parent: 1
+  Split variable: Humidity
+    Child_node: 3, split_value: High
+    Child_node: 4, split_value: Normal
+Node<5>
+  Leaf node - Parent: 1, Decision: Yes
+Node<6>
+  Non leaf node - Parent: 1
+  Split variable: Windy
+    Child_node: 7, split_value: False
+    Child_node: 8, split_value: True
+Node<3>
+  Leaf node - Parent: 2, Decision: No
+Node<4>
+  Leaf node - Parent: 2, Decision: Yes
+Node<7>
+  Leaf node - Parent: 6, Decision: Yes
+Node<8>
+  Leaf node - Parent: 6, Decision: No
+
+
+# Detta är ett konkret exempel på underfitting.
+# id3 run 2. Output: 
+# max_height = 2 
+# Vid höjd 2 tvingas algoritmen att ta ett beslut tidigare och får inte fortsätta dela upp observationerna baserat på Humidity och Windy, trots att dessa innehåller användbar information. Den måste istället välja majoritetsklassen i respektive barnnod. Det är vårt avslutningsvillkor som styr detta.
+# training accuracy 71.43% 
+# 10 correct classifications and 4 wrong classifications
+# the model is too simple to catch all relevant patterns in the dataset. 
+         Outlook  Temp Humidity  Windy Play Golf
+0      Rainy   Hot     High  False        No
+1      Rainy   Hot     High   True        No
+2   Overcast   Hot     High  False       Yes
+3      Sunny  Mild     High  False       Yes
+4      Sunny  Cool   Normal  False       Yes
+5      Sunny  Cool   Normal   True        No
+6   Overcast  Cool   Normal   True       Yes
+7      Rainy  Mild     High  False        No
+8      Rainy  Cool   Normal  False       Yes
+9      Sunny  Mild   Normal  False       Yes
+10     Rainy  Mild   Normal   True       Yes
+11  Overcast  Mild     High   True       Yes
+12  Overcast   Hot   Normal  False       Yes
+13     Sunny  Mild     High   True        No
+
+
+Node<1>
+  Non leaf node - Parent: None
+  Split variable: Outlook
+    Child_node: 2, split_value: Rainy
+    Child_node: 3, split_value: Overcast
+    Child_node: 4, split_value: Sunny
+Node<2>
+  Leaf node - Parent: 1, Decision: No
+Node<3>
+  Leaf node - Parent: 1, Decision: Yes
+Node<4>
+  Leaf node - Parent: 1, Decision: Yes
+
+ 
+
+# id3 run 3. Output: 
+# max_height = 4
+# tree is identical with run 1. and max_height_ = 3 
+# the tree does not grow thanks to our termination check: all_same_answer = Utils.entropy(self.target_column) == 0
+# all leaf nodes are already "pure"/clean at the 3:rd height.
+# Which means the tree could reach higher height but does not HAVE to. max_height only allows the tree to go higher but does not tvingar den to it. 
+# training accuracy 100% 
+# 14/14 correct classifications
+# 0/14 wrong classifications
+# however we cannot say if the tree is overfitting or not since we test on the same data as we train the model on. to know the actual truth of the models accuracy we would have to run test with never before seen data and compare the training accuracy with the test accuracy.
+
+      Outlook  Temp Humidity  Windy Play Golf
+0      Rainy   Hot     High  False        No
+1      Rainy   Hot     High   True        No
+2   Overcast   Hot     High  False       Yes
+3      Sunny  Mild     High  False       Yes
+4      Sunny  Cool   Normal  False       Yes
+5      Sunny  Cool   Normal   True        No
+6   Overcast  Cool   Normal   True       Yes
+7      Rainy  Mild     High  False        No
+8      Rainy  Cool   Normal  False       Yes
+9      Sunny  Mild   Normal  False       Yes
+10     Rainy  Mild   Normal   True       Yes
+11  Overcast  Mild     High   True       Yes
+12  Overcast   Hot   Normal  False       Yes
+13     Sunny  Mild     High   True        No
+
+
+Node<1>
+  Non leaf node - Parent: None
+  Split variable: Outlook
+    Child_node: 2, split_value: Rainy
+    Child_node: 5, split_value: Overcast
+    Child_node: 6, split_value: Sunny
+Node<2>
+  Non leaf node - Parent: 1
+  Split variable: Humidity
+    Child_node: 3, split_value: High
+    Child_node: 4, split_value: Normal
+Node<5>
+  Leaf node - Parent: 1, Decision: Yes
+Node<6>
+  Non leaf node - Parent: 1
+  Split variable: Windy
+    Child_node: 7, split_value: False
+    Child_node: 8, split_value: True
+Node<3>
+  Leaf node - Parent: 2, Decision: No
+Node<4>
+  Leaf node - Parent: 2, Decision: Yes
+Node<7>
+  Leaf node - Parent: 6, Decision: Yes
+Node<8>
+  Leaf node - Parent: 6, Decision: No
+
+
+# ID3 run 4. Output:
+# we also did a test run on max_height = 1
+# training accuracy = 64,29%
+# 9/14 correct classifications
+# 5/14 wrong classifications
+# Since max_height = 1, the root node immediately becomes a leaf node. The model cannot split the dataset using any input features. Instead, it predicts the majority class, which is Yes. This is an example of underfitting because the model is too simple to capture the patterns in the dataset.
+       Outlook  Temp Humidity  Windy Play Golf
+0      Rainy   Hot     High  False        No
+1      Rainy   Hot     High   True        No
+2   Overcast   Hot     High  False       Yes
+3      Sunny  Mild     High  False       Yes
+4      Sunny  Cool   Normal  False       Yes
+5      Sunny  Cool   Normal   True        No
+6   Overcast  Cool   Normal   True       Yes
+7      Rainy  Mild     High  False        No
+8      Rainy  Cool   Normal  False       Yes
+9      Sunny  Mild   Normal  False       Yes
+10     Rainy  Mild   Normal   True       Yes
+11  Overcast  Mild     High   True       Yes
+12  Overcast   Hot   Normal  False       Yes
+13     Sunny  Mild     High   True        No
+
+
+Node<1>
+  Leaf node - Parent: None, Decision: Yes
+
+
+# Confusion matrix
+# True Positive: Modellen säger Yes och facit är Yes.
+# True Negative: Modellen säger No och facit är No.
+# False Positive: Modellen säger Yes när facit är No.
+# False Negative: Modellen säger No när facit är Yes.
+
+modellen = predicted class i grafen
+facit = actual class
