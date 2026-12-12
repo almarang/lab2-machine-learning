@@ -114,13 +114,14 @@ Node<8>
   Leaf node - Parent: 6, Decision: No
 
 
-# Detta är ett konkret exempel på underfitting.
+
 # id3 run 2. Output: 
 # max_height = 2 
 # Vid höjd 2 tvingas algoritmen att ta ett beslut tidigare och får inte fortsätta dela upp observationerna baserat på Humidity och Windy, trots att dessa innehåller användbar information. Den måste istället välja majoritetsklassen i respektive barnnod. Det är vårt avslutningsvillkor som styr detta.
 # training accuracy 71.43% 
 # 10 correct classifications and 4 wrong classifications
 # the model is too simple to catch all relevant patterns in the dataset. 
+# Detta är ett konkret exempel på underfitting.
          Outlook  Temp Humidity  Windy Play Golf
 0      Rainy   Hot     High  False        No
 1      Rainy   Hot     High   True        No
