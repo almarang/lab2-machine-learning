@@ -27,6 +27,7 @@ return centroids, data_points, total
  - data_points.sample(n=num_clusters) or rd.sample(range(len data_points)), num_clusters) for the start, 
  - .itertuples() to loop over points
  - data_points.groupby('cluster')[['x', 'y']].mean() for the update step.
+ - np.random.seed(0) makes the figures reproducible
 
 
  # ID3
